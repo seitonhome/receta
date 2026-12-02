@@ -1,71 +1,76 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { safeNextPath } from "@/lib/safe-next";
-
-export type SignInState = {
-  status: "idle" | "sent" | "error";
-  message?: string;
-};
-
-const NOT_CONFIGURED_MESSAGE =
-  "El proyecto de Supabase todavía no está conectado (ver .env.example). El inicio de sesión no puede activarse hasta configurarlo.";
-
-const RATE_LIMIT_WINDOW_MINUTES = 10;
-const RATE_LIMIT_MAX_REQUESTS = 3;
+import { clientIp, verifyTurnstile } from "@/lib/turnstile";
 
 /**
- * Caps how many codes can be requested for one email in a rolling window,
- * so the sign-in form can't be used to spam someone else's inbox. Fails
- * open (allows the request) if the service-role key isn't configured or the
- * check itself errors -- rate limiting is a safeguard, not something that
- * should be able to take sign-in down entirely.
+ * Errors travel as codes, not text: the form translates them with
+ * next-intl (`auth.errors.*`) so EN/FR visitors don't get Spanish.
  */
-async function isRateLimited(email: string): Promise<boolean> {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
+export type SignInErrorCode =
+  | "notConfigured"
+  | "invalidEmail"
+  | "consentRequired"
+  | "captcha"
+  | "rateLimited"
+  | "sendFailed";
 
-  try {
-    const admin = createAdminClient();
-    const since = new Date(Date.now() - RATE_LIMIT_WINDOW_MINUTES * 60 * 1000).toISOString();
-    const { count, error } = await admin
-      .from("otp_requests")
-      .select("id", { count: "exact", head: true })
-      .eq("email", email)
-      .gte("requested_at", since);
+export type SignInState =
+  | { status: "idle" }
+  | { status: "sent"; email: string }
+  | { status: "error"; code: SignInErrorCode };
 
-    if (error) return false;
-    if ((count ?? 0) >= RATE_LIMIT_MAX_REQUESTS) return true;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    await admin.from("otp_requests").insert({ email });
+/**
+ * Atomic per-email (3 / 10 min) and per-IP (10 / hour) limit, done in SQL by
+ * `register_otp_request` (migration 0005). Fails closed: if the check can't
+ * run, no code is sent -- sending unlimited emails is worse than a sign-in
+ * that has to be retried.
+ */
+async function allowOtpRequest(email: string, ip: string | null): Promise<boolean> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.error("sign-in: SUPABASE_SERVICE_ROLE_KEY missing, rate limit can't run");
     return false;
-  } catch {
+  }
+  try {
+    const { data, error } = await createAdminClient().rpc("register_otp_request", {
+      p_email: email,
+      p_ip: ip,
+    });
+    if (error) {
+      console.error("sign-in: rate limit check failed", error.message);
+      return false;
+    }
+    return data === true;
+  } catch (e) {
+    console.error("sign-in: rate limit check threw", e);
     return false;
   }
 }
 
-export async function requestMagicLink(
-  _prevState: SignInState,
-  formData: FormData
-): Promise<SignInState> {
-  if (!isSupabaseConfigured()) {
-    return { status: "error", message: NOT_CONFIGURED_MESSAGE };
-  }
+export async function requestMagicLink(_prevState: SignInState, formData: FormData): Promise<SignInState> {
+  if (!isSupabaseConfigured()) return { status: "error", code: "notConfigured" };
 
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) return { status: "error", code: "invalidEmail" };
 
-  if (!email || !email.includes("@")) {
-    return { status: "error", message: "Escribe un correo válido." };
+  // Ley 1581: explicit authorization before we process the email.
+  if (formData.get("consent") !== "on") return { status: "error", code: "consentRequired" };
+
+  const h = await headers();
+  const ip = clientIp(h);
+
+  if (!(await verifyTurnstile(formData.get("cf-turnstile-response"), ip))) {
+    return { status: "error", code: "captcha" };
   }
 
-  if (await isRateLimited(email)) {
-    return {
-      status: "error",
-      message: "Ya pediste varios códigos para este correo. Espera unos minutos antes de intentar de nuevo.",
-    };
-  }
+  if (!(await allowOtpRequest(email, ip))) return { status: "error", code: "rateLimited" };
 
   const supabase = await createClient();
 
@@ -79,32 +84,23 @@ export async function requestMagicLink(
   });
 
   if (error) {
-    return { status: "error", message: error.message };
+    console.error("sign-in: signInWithOtp failed", error.message);
+    return { status: "error", code: error.status === 429 ? "rateLimited" : "sendFailed" };
   }
 
-  return { status: "sent", message: email };
+  return { status: "sent", email };
 }
 
-export type VerifyState = {
-  status: "idle" | "error";
-  message?: string;
-};
+export type VerifyState = { status: "idle" } | { status: "error"; code: "notConfigured" | "invalidCode" | "codeRejected" };
 
-export async function verifyEmailCode(
-  _prevState: VerifyState,
-  formData: FormData
-): Promise<VerifyState> {
-  if (!isSupabaseConfigured()) {
-    return { status: "error", message: NOT_CONFIGURED_MESSAGE };
-  }
+export async function verifyEmailCode(_prevState: VerifyState, formData: FormData): Promise<VerifyState> {
+  if (!isSupabaseConfigured()) return { status: "error", code: "notConfigured" };
 
   const email = String(formData.get("email") ?? "").trim();
   const token = String(formData.get("token") ?? "").trim();
   const next = safeNextPath(String(formData.get("next") ?? "/"));
 
-  if (!/^\d{4,10}$/.test(token)) {
-    return { status: "error", message: "Escribe el código tal como llegó en el correo, solo números." };
-  }
+  if (!/^\d{4,10}$/.test(token)) return { status: "error", code: "invalidCode" };
 
   const supabase = await createClient();
 
@@ -114,17 +110,13 @@ export async function verifyEmailCode(
   // is invalid" regardless of the real cause. Try the types that can apply
   // to an email-OTP sign-in, in order, instead of gambling on one.
   const typesToTry = ["email", "signup", "magiclink"] as const;
-  let lastError: string | undefined;
 
   for (const type of typesToTry) {
     const { error } = await supabase.auth.verifyOtp({ email, token, type });
-    if (!error) {
-      redirect(next);
-    }
-    lastError = error.message;
+    if (!error) redirect(next);
   }
 
-  return { status: "error", message: lastError };
+  return { status: "error", code: "codeRejected" };
 }
 
 export async function signOut() {

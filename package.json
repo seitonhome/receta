@@ -14,14 +14,15 @@
     "prices:audit": "tsx scripts/audit-package-units.ts",
     "prices:compute": "tsx scripts/compute-recipe-costs.ts",
     "generate:image-prompts": "tsx scripts/generate-image-prompts.ts",
-    "generate:images": "tsx scripts/generate-images.ts"
+    "generate:images": "tsx scripts/generate-images.ts",
+    "images:optimize": "tsx scripts/optimize-recipe-images.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.6",
     "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
-    "next": "16.2.10",
+    "next": "16.5.0",
     "next-intl": "^4.13.2",
     "react": "19.2.4",
     "react-dom": "19.2.4"
@@ -33,8 +34,9 @@
     "@types/react-dom": "^19",
     "dotenv": "^17.4.2",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.5.0",
     "openai": "^6.47.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.1",
     "typescript": "^5",

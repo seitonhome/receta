@@ -9,7 +9,7 @@ const supabaseConfigured =
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
   Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
-export default async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   // Supabase's magic-link email points at its own /auth/v1/verify endpoint
   // and, after verifying, redirects the browser to the bare Site URL with a
   // ?code= param -- it does this regardless of the emailRedirectTo we

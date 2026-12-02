@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
+import { pageMetadata } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -6,6 +8,13 @@ import { SignInForm } from "@/components/sign-in-form";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ locale, pathname: "/ingresar", title: t("signInTitle"), description: tSeo("signInDescription"), noindex: true });
 }
 
 export default async function SignInPage({
@@ -28,7 +37,7 @@ export default async function SignInPage({
       <p className="mt-2 text-sm text-cacao-soft">{t("subtitle")}</p>
 
       {error && (
-        <p className="mt-4 rounded-lg border border-terracotta bg-terracotta-tint px-3 py-2 text-xs text-terracotta">
+        <p role="alert" className="mt-4 rounded-lg border border-terracotta bg-terracotta-tint px-3 py-2 text-sm text-terracotta">
           {t("linkExpired")}
         </p>
       )}
@@ -50,6 +59,10 @@ export default async function SignInPage({
             codeVerifying: t("codeVerifying"),
             changeEmail: t("changeEmail"),
             resend: t("resend"),
+            consentBefore: t("consentBefore"),
+            consentLink: t("consentLink"),
+            consentAfter: t("consentAfter"),
+            errors: t.raw("errors") as Record<string, string>,
           }}
         />
       </div>

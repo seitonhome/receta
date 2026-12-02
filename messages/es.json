@@ -40,7 +40,7 @@
     "total": "Total",
     "difficulty": "Dificultad",
     "ingredients": "Ingredientes",
-    "steps": "Preparación",
+    "steps": "Paso a paso",
     "tips": "Consejos",
     "mistakes": "Errores comunes",
     "substitutions": "Sustituciones",
@@ -64,20 +64,22 @@
     "shareError": "No se pudo copiar el enlace",
     "printTitle": "Imprimir",
     "addToShoppingList": "Agregar seleccionados a la lista",
-    "addedToShoppingList": "Ingredientes agregados a tu lista de compras"
+    "addedToShoppingList": "Ingredientes agregados a tu lista de compras",
+    "customServings": "Otro número de porciones",
+    "toggleIngredient": "Incluir {name} en la lista de compras"
   },
   "auth": {
     "navSignIn": "Iniciar sesión",
     "title": "Entra a tu cuenta",
-    "subtitle": "Sin contraseña: te enviamos un enlace de acceso a tu correo.",
+    "subtitle": "Sin contraseña: te enviamos un código a tu correo.",
     "emailLabel": "Correo electrónico",
     "emailPlaceholder": "tu@correo.com",
-    "submit": "Enviarme el enlace",
+    "submit": "Enviarme el código",
     "sending": "Enviando…",
     "sentTitle": "Revisa tu correo",
     "sentBody": "Te enviamos un código de acceso a {email}.",
     "useSameEmail": "Usa el mismo correo con el que compraste en Hotmart.",
-    "linkExpired": "Ese enlace ya no es válido — puede que haya expirado o ya se haya usado. Pide uno nuevo abajo.",
+    "linkExpired": "Ese enlace ya no sirve: puede que haya vencido o que ya se haya usado. Pide un código nuevo aquí abajo.",
     "codeLabel": "Código de acceso",
     "codePlaceholder": "Código del correo",
     "codeSubmit": "Verificar y entrar",
@@ -87,11 +89,24 @@
     "signOut": "Cerrar sesión",
     "greeting": "Hola, {email}",
     "noAccessTitle": "Todavía no vemos una compra activa",
-    "noAccessBody": "Iniciaste sesión correctamente, pero este correo no tiene una compra activa de Comidas que te Cuidan. Si compraste con otro correo, escríbenos a soporte (xiomilena@yahoo.com); si no has comprado, puedes hacerlo desde la página de recetas.",
+    "noAccessBody": "Iniciaste sesión correctamente, pero este correo no tiene una compra activa de Comidas que te Cuidan. Si compraste con otro correo, escríbenos a soporte ({supportEmail}); si no has comprado, puedes hacerlo desde la página de recetas.",
     "buyCta": "Ver el producto en Hotmart",
     "favoritesTitle": "Tus favoritos",
     "favoritesEmpty": "Todavía no has guardado ninguna receta. Explora las recetas y toca el corazón para guardarlas aquí.",
-    "browseRecipes": "Explorar recetas"
+    "browseRecipes": "Explorar recetas",
+    "consentBefore": "Autorizo el uso de mi correo para darme acceso, según la ",
+    "consentLink": "política de privacidad",
+    "consentAfter": ".",
+    "errors": {
+      "notConfigured": "El inicio de sesión todavía no está activo. Inténtalo más tarde.",
+      "invalidEmail": "Revisa el correo: parece que falta algo.",
+      "consentRequired": "Para enviarte el código necesitamos tu autorización. Marca la casilla.",
+      "captcha": "No pudimos confirmar que eres una persona. Recarga la página e intenta de nuevo.",
+      "rateLimited": "Ya pediste varios códigos. Espera unos minutos y vuelve a intentarlo.",
+      "sendFailed": "No pudimos enviar el código. Intenta de nuevo en un momento.",
+      "invalidCode": "Escribe el código tal como llegó, solo números.",
+      "codeRejected": "Ese código no funciona: puede haber vencido o tener un error. Revísalo o pide uno nuevo."
+    }
   },
   "landing": {
     "heroEyebrow": "100 recetas · ES / EN / FR",
@@ -175,11 +190,12 @@
     "faq4Q": "¿Sirve si tengo una condición médica o alergia?",
     "faq4A": "Cada receta declara alérgenos y ofrece alternativas. El producto no sustituye la orientación de un profesional de la salud.",
     "faq5Q": "¿Y si no me gusta?",
-    "faq5A": "Tienes 7 días desde la compra para pedir un reembolso completo — escríbenos a soporte (xiomilena@yahoo.com) y lo gestionamos a través de Hotmart.",
+    "faq5A": "Tienes 7 días desde la compra para pedir un reembolso completo — escríbenos a soporte ({supportEmail}) y lo gestionamos a través de Hotmart.",
     "closingTitle": "100 recetas. Tres idiomas. Un principio simple.",
     "closingBody": "Accede con el mismo correo que usaste en tu compra de Hotmart.",
     "signedInNoAccessTitle": "Ya iniciaste sesión, pero no vemos una compra activa",
-    "signedInNoAccessBody": "Estás conectado como {email}. Si compraste con otro correo, cierra sesión y vuelve a entrar con ese. Si compraste con este mismo correo y sigue sin aparecer, escríbenos a soporte (xiomilena@yahoo.com)."
+    "signedInNoAccessBody": "Estás conectado como {email}. Si compraste con otro correo, cierra sesión y vuelve a entrar con ese. Si compraste con este mismo correo y sigue sin aparecer, escríbenos a soporte ({supportEmail}).",
+    "jsonLdName": "Comidas que te Cuidan"
   },
   "shoppingList": {
     "title": "Lista de compras",
@@ -216,5 +232,25 @@
     "body500": "No fue tu culpa — tuvimos un error inesperado. Intenta de nuevo en un momento.",
     "retry": "Intentar de nuevo",
     "backHome": "Volver al inicio"
+  },
+  "consent": {
+    "text": "Usamos el píxel de Meta para saber qué anuncios nos traen visitas. Solo se activa si aceptas.",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "details": "Más detalles",
+    "label": "Aviso de cookies"
+  },
+  "seo": {
+    "homeTitle": "Comidas que te Cuidan: 100 recetas para almuerzo y cena",
+    "homeDescription": "100 recetas caseras separadas entre almuerzo y cena, con porciones que se ajustan solas y el costo de cada plato antes de ir al mercado. En español, inglés y francés.",
+    "recipesTitle": "Tus recetas",
+    "signInTitle": "Ingresar",
+    "signInDescription": "Entra con el correo con el que compraste y un código que te llega al instante.",
+    "termsTitle": "Términos y condiciones",
+    "termsDescription": "Las condiciones de compra y uso de Comidas que te Cuidan: acceso, garantía de 7 días y uso del contenido.",
+    "privateDescription": "Sección privada para compradores."
+  },
+  "country": {
+    "label": "País de referencia para los precios"
   }
 }

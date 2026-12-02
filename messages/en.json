@@ -64,20 +64,22 @@
     "shareError": "Couldn't copy the link",
     "printTitle": "Print",
     "addToShoppingList": "Add selected to list",
-    "addedToShoppingList": "Ingredients added to your shopping list"
+    "addedToShoppingList": "Ingredients added to your shopping list",
+    "customServings": "Another number of servings",
+    "toggleIngredient": "Include {name} in the shopping list"
   },
   "auth": {
     "navSignIn": "Sign in",
     "title": "Sign in to your account",
-    "subtitle": "No password: we'll send a sign-in link to your email.",
+    "subtitle": "No password needed: we'll email you a code.",
     "emailLabel": "Email",
     "emailPlaceholder": "you@email.com",
-    "submit": "Send me the link",
+    "submit": "Email me a code",
     "sending": "Sending…",
     "sentTitle": "Check your email",
     "sentBody": "We sent a sign-in code to {email}.",
     "useSameEmail": "Use the same email you purchased with on Hotmart.",
-    "linkExpired": "That link isn't valid anymore — it may have expired or already been used. Request a new one below.",
+    "linkExpired": "That link no longer works. It may have expired or been used already. Request a new code below.",
     "codeLabel": "Access code",
     "codePlaceholder": "Code from the email",
     "codeSubmit": "Verify and sign in",
@@ -87,11 +89,24 @@
     "signOut": "Sign out",
     "greeting": "Hi, {email}",
     "noAccessTitle": "We don't see an active purchase yet",
-    "noAccessBody": "You signed in successfully, but this email doesn't have an active purchase of Meals that Care. If you purchased with a different email, contact support (xiomilena@yahoo.com); if you haven't purchased yet, you can do so from the recipes page.",
+    "noAccessBody": "You signed in successfully, but this email doesn't have an active purchase of Meals that Care. If you purchased with a different email, contact support ({supportEmail}); if you haven't purchased yet, you can do so from the recipes page.",
     "buyCta": "See the product on Hotmart",
     "favoritesTitle": "Your favorites",
     "favoritesEmpty": "You haven't saved any recipes yet. Explore the recipes and tap the heart to save them here.",
-    "browseRecipes": "Browse recipes"
+    "browseRecipes": "Browse recipes",
+    "consentBefore": "I agree to the use of my email to give me access, as described in the ",
+    "consentLink": "privacy policy",
+    "consentAfter": ".",
+    "errors": {
+      "notConfigured": "Sign-in isn't available yet. Please try again later.",
+      "invalidEmail": "Check your email address, something looks off.",
+      "consentRequired": "We need your OK before sending the code. Tick the box.",
+      "captcha": "We couldn't confirm you're a person. Reload the page and try again.",
+      "rateLimited": "You've already asked for several codes. Wait a few minutes and try again.",
+      "sendFailed": "We couldn't send the code. Try again in a moment.",
+      "invalidCode": "Type the code exactly as it arrived, numbers only.",
+      "codeRejected": "That code didn't work. It may have expired or have a typo. Check it or request a new one."
+    }
   },
   "landing": {
     "heroEyebrow": "100 recipes · ES / EN / FR",
@@ -175,11 +190,12 @@
     "faq4Q": "Does this work if I have a medical condition or allergy?",
     "faq4A": "Every recipe lists allergens and offers alternatives. The product doesn't replace guidance from a health professional.",
     "faq5Q": "What if I don't like it?",
-    "faq5A": "You have 7 days from purchase to request a full refund -- contact support (xiomilena@yahoo.com) and we'll handle it through Hotmart.",
+    "faq5A": "You have 7 days from purchase to request a full refund. Contact support ({supportEmail}) and we'll handle it through Hotmart.",
     "closingTitle": "100 recipes. Three languages. One simple principle.",
     "closingBody": "Sign in with the same email you used for your Hotmart purchase.",
     "signedInNoAccessTitle": "You're signed in, but we don't see an active purchase",
-    "signedInNoAccessBody": "You're connected as {email}. If you purchased with a different email, sign out and sign back in with that one. If you purchased with this same email and it still isn't showing up, contact support (xiomilena@yahoo.com)."
+    "signedInNoAccessBody": "You're connected as {email}. If you purchased with a different email, sign out and sign back in with that one. If you purchased with this same email and it still isn't showing up, contact support ({supportEmail}).",
+    "jsonLdName": "Meals that Care"
   },
   "shoppingList": {
     "title": "Shopping list",
@@ -213,8 +229,28 @@
     "title404": "We couldn't find this page",
     "body404": "The link might be broken, or the page may have moved.",
     "title500": "Something went wrong",
-    "body500": "It wasn't your fault -- we hit an unexpected error. Try again in a moment.",
+    "body500": "It wasn't your fault: we hit an unexpected error. Try again in a moment.",
     "retry": "Try again",
     "backHome": "Back home"
+  },
+  "consent": {
+    "text": "We use the Meta pixel to see which ads bring people here. It only runs if you accept.",
+    "accept": "Accept",
+    "reject": "Decline",
+    "details": "Details",
+    "label": "Cookie notice"
+  },
+  "seo": {
+    "homeTitle": "Meals that Care: 100 recipes for lunch and dinner",
+    "homeDescription": "100 home recipes split between lunch and dinner, with portions that adjust themselves and the cost of each dish before you shop. In Spanish, English and French.",
+    "recipesTitle": "Your recipes",
+    "signInTitle": "Sign in",
+    "signInDescription": "Sign in with the email you bought with and a code that arrives right away.",
+    "termsTitle": "Terms and conditions",
+    "termsDescription": "Purchase and use terms for Meals that Care: access, 7-day guarantee and use of the content.",
+    "privateDescription": "Private area for buyers."
+  },
+  "country": {
+    "label": "Reference country for prices"
   }
 }
