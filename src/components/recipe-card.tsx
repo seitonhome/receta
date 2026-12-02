@@ -3,7 +3,7 @@ import { getRecipeContent } from "@/lib/recipes/data";
 import { Link } from "@/i18n/navigation";
 import { RecipePlate } from "@/components/recipe-plate";
 
-export function RecipeCard({ recipe, locale }: { recipe: Recipe; locale: Locale }) {
+export function RecipeCard({ recipe, locale, priority = false }: { recipe: Recipe; locale: Locale; priority?: boolean }) {
   const { content } = getRecipeContent(recipe, locale);
 
   return (
@@ -11,7 +11,13 @@ export function RecipeCard({ recipe, locale }: { recipe: Recipe; locale: Locale 
       href={{ pathname: "/recetas/[slug]", params: { slug: recipe.slug } }}
       className="group block"
     >
-      <RecipePlate slug={recipe.slug} colors={recipe.plateColors} alt={recipe.imageAlt[locale]} />
+      <RecipePlate
+        slug={recipe.slug}
+        colors={recipe.plateColors}
+        alt={recipe.imageAlt[locale]}
+        sizes="(min-width: 1024px) 440px, (min-width: 640px) 45vw, calc(100vw - 40px)"
+        priority={priority}
+      />
       <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-terracotta">
         {content.eyebrow}
       </p>

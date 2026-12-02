@@ -5,12 +5,26 @@ import { routing } from "@/i18n/routing";
 import type { Locale } from "@/lib/recipes/types";
 import { recipes, getRecipeContent } from "@/lib/recipes/data";
 import { RecipeCard } from "@/components/recipe-card";
-import { RecipesLanding } from "@/components/recipes-landing";
 import { MealTimeBanner, type MealCategory } from "@/components/meal-time-banner";
 import { getAccessStatus } from "@/lib/access/purchase-status";
+import { redirect } from "@/i18n/navigation";
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    pathname: "/recetas",
+    title: t("recipesTitle"),
+    description: t("privateDescription"),
+    noindex: true,
+  });
 }
 
 const CATEGORY_ORDER = ["entrada", "almuerzo", "cena", "postre"] as const;
@@ -25,8 +39,9 @@ export default async function RecipesIndexPage({
   setRequestLocale(locale);
 
   const access = await getAccessStatus();
+  // Without a purchase the sales page lives at "/" only (no duplicate copy here).
   if (!access.hasAccess) {
-    return <RecipesLanding locale={locale} access={access} />;
+    redirect({ href: "/", locale });
   }
 
   const t = await getTranslations({ locale, namespace: "recipesIndex" });
@@ -68,7 +83,7 @@ export default async function RecipesIndexPage({
         />
       </div>
 
-      {CATEGORY_ORDER.map((category) => {
+      {CATEGORY_ORDER.map((category, categoryIndex) => {
         const items = recipes.filter((r) => r.category === category);
         if (items.length === 0) return null;
         return (
@@ -77,8 +92,13 @@ export default async function RecipesIndexPage({
               {tCategory(category)}
             </h2>
             <div className="mt-5 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2">
-              {items.map((recipe) => (
-                <RecipeCard key={recipe.slug} recipe={recipe} locale={locale as Locale} />
+              {items.map((recipe, i) => (
+                <RecipeCard
+                  key={recipe.slug}
+                  recipe={recipe}
+                  locale={locale as Locale}
+                  priority={categoryIndex === 0 && i < 2}
+                />
               ))}
             </div>
           </section>

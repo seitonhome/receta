@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import type { Ingredient, Locale } from "@/lib/recipes/types";
 import { formatQty, scaleQty } from "@/lib/recipes/scale";
+import { displayUnit } from "@/lib/recipes/units";
 import { addIngredientsToList } from "@/lib/shopping-list/actions";
 import { PriceDisplay } from "@/components/price-display";
 
@@ -19,6 +20,8 @@ type Props = {
     note: string;
     addToList: string;
     added: string;
+    customServings: string;
+    toggleIngredient: string;
   };
 };
 
@@ -75,7 +78,11 @@ export function PortionRecalculator({
     if (toAdd.length === 0) return;
     startTransition(async () => {
       const result = await addIngredientsToList(
-        toAdd.map((ing) => ({ name: ing.name, quantity: ing.scaledQty, unit: ing.unit })),
+        toAdd.map((ing) => ({
+          name: ing.name,
+          quantity: ing.scaledQty,
+          unit: displayUnit(ing.unit, ing.scaledQty, locale) ?? "",
+        })),
         recipeSlug
       );
       setToast("error" in result ? null : labels.added);
@@ -95,9 +102,10 @@ export function PortionRecalculator({
               key={n}
               type="button"
               onClick={() => selectPreset(n)}
-              className={`h-8 w-8 rounded-lg border text-sm tabular-nums transition-colors ${
+              aria-pressed={servings === n && customValue === ""}
+              className={`h-11 w-11 rounded-lg border text-sm tabular-nums transition-colors ${
                 servings === n && customValue === ""
-                  ? "border-sage bg-sage text-cream font-semibold"
+                  ? "border-sage-deep bg-sage-deep text-cream font-semibold"
                   : "border-line bg-cream text-cacao hover:border-sage"
               }`}
             >
@@ -108,10 +116,12 @@ export function PortionRecalculator({
             type="number"
             min={1}
             max={30}
+            inputMode="numeric"
             placeholder="…"
+            aria-label={labels.customServings}
             value={customValue}
             onChange={(e) => onCustomChange(e.target.value)}
-            className="h-8 w-14 rounded-lg border border-line bg-cream text-center text-sm tabular-nums text-cacao"
+            className="h-11 w-16 rounded-lg border border-line bg-cream text-center text-sm tabular-nums text-cacao"
           />
         </div>
         <p className="mt-2 text-xs text-cacao-soft">{labels.note}</p>
@@ -125,6 +135,7 @@ export function PortionRecalculator({
       <ul className="mt-3 flex flex-col gap-2">
         {scaled.map((ing) => {
           const isSelected = selected.has(ing.name);
+          const unit = displayUnit(ing.unit, ing.scaledQty, locale);
           return (
             <li
               key={ing.name}
@@ -134,13 +145,18 @@ export function PortionRecalculator({
                 type="button"
                 onClick={() => toggleSelected(ing.name)}
                 aria-pressed={isSelected}
-                className={`flex h-5 w-5 flex-none items-center justify-center rounded border text-[10px] transition-colors ${
-                  isSelected
-                    ? "border-sage bg-sage text-cream"
-                    : "border-line bg-cream text-transparent"
-                }`}
+                aria-label={labels.toggleIngredient.replace("{name}", ing.name)}
+                className="-my-2 -ml-2.5 flex h-11 w-11 flex-none items-center justify-center rounded-lg"
               >
-                ✓
+                {/* 44 px hit area around a 20 px box */}
+                <span
+                  aria-hidden="true"
+                  className={`flex h-5 w-5 items-center justify-center rounded border text-[11px] transition-colors ${
+                    isSelected ? "border-sage-deep bg-sage-deep text-cream" : "border-line bg-cream text-transparent"
+                  }`}
+                >
+                  ✓
+                </span>
               </button>
               <span
                 className={`min-w-[2.4em] font-semibold tabular-nums text-terracotta ${!isSelected ? "opacity-50" : ""}`}
@@ -148,7 +164,7 @@ export function PortionRecalculator({
                 {formatQty(ing.scaledQty)}
               </span>
               <span className={`text-cacao-soft ${!isSelected ? "opacity-50" : ""}`}>
-                {ing.unit} — <span className="text-cacao">{ing.name}</span>
+                {unit ? `${unit} —` : "×"} <span className="text-cacao">{ing.name}</span>
               </span>
             </li>
           );
@@ -164,12 +180,14 @@ export function PortionRecalculator({
           type="button"
           onClick={onAddToList}
           disabled={isPending || selected.size === 0}
-          className="rounded-full border border-line bg-cream px-4 py-2 text-xs font-medium text-cacao transition-colors hover:border-sage disabled:opacity-60"
+          className="min-h-11 rounded-full border border-line bg-cream px-4 py-2 text-sm font-medium text-cacao transition-colors hover:border-sage disabled:opacity-60"
         >
           {labels.addToList}
         </button>
       </div>
-      {toast && <p className="mt-2 text-right text-xs text-sage-deep">{toast}</p>}
+      <p role="status" aria-live="polite" className="mt-2 min-h-4 text-right text-xs text-sage-deep">
+        {toast}
+      </p>
     </div>
   );
 }

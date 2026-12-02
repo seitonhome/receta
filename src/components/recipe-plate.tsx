@@ -1,27 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { recipeImage } from "@/lib/recipes/image";
 
 type Props = {
   slug: string;
   colors: [string, string, string];
-  /** Real alt text for the photo, shown to screen readers either way. */
+  /** Real alt text for the photo. */
   alt: string;
-  /** Visible caption under the image (detail page only). */
-  caption?: string;
+  /** Rendered width hint for the browser to pick 600 or 1200 px. */
+  sizes?: string;
+  /** Only for the image that is the page's LCP: loads eagerly with high priority. */
+  priority?: boolean;
   className?: string;
 };
 
 /**
- * Shows the real recipe photo from /public/recipes/{slug}.png when it
- * exists. Most recipes don't have one yet (see docs/10-prompts-imagenes-100-recetas.md
- * and `npm run generate:images`), so this falls back to an abstract
- * editorial placeholder gradient instead of a broken image -- never
- * presented as a real photo itself, the caption always says so.
+ * Recipe photo as responsive WebP (public/recipes/{slug}-{600|1200}.webp,
+ * built by `npm run images:optimize`), lazy by default. If a photo is
+ * missing it falls back to the abstract gradient plate instead of a broken
+ * image.
  */
-export function RecipePlate({ slug, colors, alt, caption, className }: Props) {
+export function RecipePlate({
+  slug,
+  colors,
+  alt,
+  sizes = "(min-width: 768px) 440px, calc(100vw - 40px)",
+  priority = false,
+  className,
+}: Props) {
   const [photoFailed, setPhotoFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
   const [p1, p2, p3] = colors;
+  const { src, srcSet } = recipeImage(slug);
+
+  // An error that fires before hydration never reaches onError: check once.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setPhotoFailed(true);
+  }, []);
 
   return (
     <figure className={className}>
@@ -36,29 +53,24 @@ export function RecipePlate({ slug, colors, alt, caption, className }: Props) {
         }}
       >
         {!photoFailed && (
-          // eslint-disable-next-line @next/next/no-img-element -- source set may or may not exist per recipe, so a plain <img> with onError is simpler than teaching next/image about a dynamic missing-file fallback
+          // eslint-disable-next-line @next/next/no-img-element -- pre-built WebP sizes with srcset; avoids the image optimizer (and its cost) entirely
           <img
-            src={`/recipes/${slug}.png`}
+            ref={imgRef}
+            src={src}
+            srcSet={srcSet}
+            sizes={sizes}
+            width={1200}
+            height={900}
             alt={alt}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
             onError={() => setPhotoFailed(true)}
           />
         )}
-        {photoFailed && (
-          <div className="absolute inset-[9%] rounded-full border border-white/30 mix-blend-overlay" />
-        )}
+        {photoFailed && <div className="absolute inset-[9%] rounded-full border border-white/30 mix-blend-overlay" />}
       </div>
-      {caption && (
-        <figcaption className="mt-2 text-xs leading-relaxed text-cacao-soft">
-          {photoFailed ? (
-            <>
-              <b className="font-semibold">Ilustración editorial de referencia</b> — {caption}
-            </>
-          ) : (
-            caption
-          )}
-        </figcaption>
-      )}
     </figure>
   );
 }

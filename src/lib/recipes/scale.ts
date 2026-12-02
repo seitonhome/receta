@@ -1,21 +1,17 @@
 /**
  * Culinary-aware portion scaling. Whole-count ingredients (eggs, cloves,
  * fillets...) snap to the nearest half unit so we never show "0.13 eggs".
- * Everything else snaps to a fraction/step appropriate to its magnitude.
+ * Everything else snaps to a step that keeps the rounding error small:
+ * quarters below 10 (spoons, cups), whole units up to 100 and steps of 5
+ * above (grams, ml). From 2 upwards the error stays at or under 6.25 %
+ * (it used to reach 17 %: 12 g became 10 g).
  */
 export function scaleQty(base: number, ratio: number, isCountUnit: boolean): number {
-  let value = base * ratio;
-  if (isCountUnit) {
-    value = Math.round(value * 2) / 2;
-    if (value < 0.5) value = 0.5;
-  } else if (value < 2) {
-    value = Math.round(value * 4) / 4;
-  } else if (value < 10) {
-    value = Math.round(value * 2) / 2;
-  } else {
-    value = Math.round(value / 5) * 5;
-  }
-  return value;
+  const value = base * ratio;
+  if (isCountUnit) return Math.max(0.5, Math.round(value * 2) / 2);
+  if (value < 10) return Math.max(0.25, Math.round(value * 4) / 4);
+  if (value < 100) return Math.round(value);
+  return Math.round(value / 5) * 5;
 }
 
 const FRACTIONS: [number, string][] = [

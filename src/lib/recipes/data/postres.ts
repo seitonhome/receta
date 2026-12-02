@@ -1046,15 +1046,15 @@ export const postres: Recipe[] = [
       "#F2E8CF"
     ],
     "imageAlt": {
-      "es": "Galletas de avena y plátano recién horneadas sobre una rejilla",
+      "es": "Galletas de avena y banano recién horneadas sobre una rejilla",
       "en": "Freshly baked oat and banana cookies on a cooling rack",
       "fr": "Biscuits à l'avoine et à la banane fraîchement sortis du four"
     },
     "content": {
       "es": {
         "eyebrow": "Postre",
-        "title": "Galletas de avena y plátano",
-        "blurb": "Galletas blanditas que se endulzan sobre todo con plátano maduro, así que llevan mucho menos azúcar añadida que una galleta de paquete y suman la fibra de la avena en cada mordisco.",
+        "title": "Galletas de avena y banano",
+        "blurb": "Galletas blanditas que se endulzan sobre todo con banano maduro, así que llevan mucho menos azúcar añadida que una galleta de paquete y suman la fibra de la avena en cada mordisco.",
         "cuisine": "Reinterpretación de la galleta de avena clásica",
         "prep": "10 min",
         "cook": "14 min",
@@ -1067,7 +1067,7 @@ export const postres: Recipe[] = [
             "unit": "g"
           },
           {
-            "name": "Plátano maduro machacado",
+            "name": "Banano maduro machacado",
             "qty": 2,
             "unit": "unidad",
             "countUnit": true
@@ -1107,14 +1107,14 @@ export const postres: Recipe[] = [
         "ingredientsStatic": "Una pizca de sal (no se recalcula).",
         "steps": [
           "Precalienta el horno a 180 °C y forra una bandeja con papel para hornear.",
-          "Machaca el plátano con un tenedor hasta obtener un puré grueso.",
-          "Mezcla el plátano con la mantequilla de maní, el huevo y la canela.",
+          "Machaca el banano con un tenedor hasta obtener un puré grueso.",
+          "Mezcla el banano con la mantequilla de maní, el huevo y la canela.",
           "Incorpora la avena, el polvo de hornear y la sal, y luego las nueces y pasas si las usas.",
           "Forma montoncitos con una cuchara sobre la bandeja y aplánalos un poco.",
           "Hornea 12–14 min, hasta que los bordes doren ligeramente.",
           "Deja enfriar 5 minutos en la bandeja antes de pasarlas a una rejilla."
         ],
-        "tips": "Usa plátano bien maduro, con manchas oscuras: entre más maduro, más dulzor natural y menos falta hace el azúcar.",
+        "tips": "Usa banano bien maduro, con manchas oscuras: entre más maduro, más dulzor natural y menos falta hace el azúcar.",
         "mistakes": "No las aplanes demasiado ni las hornees de más: sin harina de trigo se secan rápido si se pasan de horno.",
         "substitutions": "Mantequilla de maní por mantequilla de almendra; huevo por 1 cda de linaza molida + 3 cda de agua para versión vegana.",
         "storage": "Hasta 4 días en recipiente hermético a temperatura ambiente. Congelables hasta 2 meses ya horneadas.",
@@ -1160,7 +1160,7 @@ export const postres: Recipe[] = [
           "Para niños",
           "Rica en fibra"
         ],
-        "note": "La receta que queda bien casi sin intentarlo: si tienes plátanos demasiado maduros en la cocina, este es su mejor destino."
+        "note": "La receta que queda bien casi sin intentarlo: si tienes bananos demasiado maduros en la cocina, este es su mejor destino."
       },
       "en": {
         "eyebrow": "Dessert",

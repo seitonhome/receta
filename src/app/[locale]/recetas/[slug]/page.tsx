@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
+import { formatDate } from "@/lib/format-date";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -18,6 +20,18 @@ export function generateStaticParams() {
   );
 }
 
+// Paid content: never indexed, and no Recipe JSON-LD (it would expose it).
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const recipe = getRecipe(slug);
+  const title = recipe && hasLocale(routing.locales, locale) ? getRecipeContent(recipe, locale as Locale).content.title : undefined;
+  return { title, robots: { index: false, follow: false } };
+}
+
 export default async function RecipeDetailPage({
   params,
 }: {
@@ -29,7 +43,7 @@ export default async function RecipeDetailPage({
 
   const access = await getAccessStatus();
   if (!access.hasAccess) {
-    redirect({ href: { pathname: "/recetas" }, locale });
+    redirect({ href: "/", locale });
   }
 
   const recipe = getRecipe(slug);
@@ -59,7 +73,7 @@ export default async function RecipeDetailPage({
           slug={recipe.slug}
           colors={recipe.plateColors}
           alt={recipe.imageAlt[locale as Locale]}
-          caption={recipe.imageAlt[locale as Locale]}
+          priority
         />
 
         <div>
@@ -124,6 +138,8 @@ export default async function RecipeDetailPage({
             note: t("portionNote"),
             addToList: t("addToShoppingList"),
             added: t("addedToShoppingList"),
+            customServings: t("customServings"),
+            toggleIngredient: t.raw("toggleIngredient"),
           }}
         />
 
@@ -187,7 +203,7 @@ export default async function RecipeDetailPage({
           </div>
           <p className="mt-2 text-xs italic text-cacao-soft">{t("costQualityNote")}</p>
           <p className="mt-2 text-xs text-cacao-soft">
-            {content.costRefLocation} · {recipe.costDate}
+            {content.costRefLocation} · {formatDate(recipe.costDate, locale)}
           </p>
           <p className="mt-1 text-xs text-cacao-soft">{content.costStores}</p>
         </div>
