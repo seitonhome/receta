@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { safeNextPath } from "@/lib/safe-next";
 
 export type SignInState = {
   status: "idle" | "sent" | "error";
@@ -88,19 +89,6 @@ export type VerifyState = {
   status: "idle" | "error";
   message?: string;
 };
-
-/**
- * `next` comes straight from a query param a visitor controls
- * (/ingresar?next=...), so it must be a same-site path before it's ever
- * passed to redirect() -- otherwise a crafted link could send someone who
- * just authenticated off to an attacker-controlled URL.
- */
-function safeNextPath(next: string): string {
-  if (next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) {
-    return next;
-  }
-  return "/";
-}
 
 export async function verifyEmailCode(
   _prevState: VerifyState,

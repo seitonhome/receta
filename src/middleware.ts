@@ -17,13 +17,19 @@ export default async function middleware(request: NextRequest) {
   // project. Rather than depend on that cooperating, catch the ?code=
   // wherever it lands and forward it to our actual handler.
   const code = request.nextUrl.searchParams.get("code");
-  if (code && request.nextUrl.pathname !== "/auth/confirm") {
+  const { pathname } = request.nextUrl;
+  if (code && !pathname.startsWith("/auth/")) {
     const confirmUrl = request.nextUrl.clone();
     confirmUrl.pathname = "/auth/confirm";
     return NextResponse.redirect(confirmUrl);
   }
 
-  const response = intlMiddleware(request) ?? NextResponse.next();
+  // /admin and /auth/* live outside [locale]: next-intl would prefix them
+  // (/es/admin -> 404, /es/auth/confirm -> redirect loop). They still get the
+  // session refresh below.
+  const isUnlocalized =
+    pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/auth/");
+  const response = isUnlocalized ? NextResponse.next() : (intlMiddleware(request) ?? NextResponse.next());
 
   // Until a real Supabase project is wired up (see .env.example), skip the
   // session refresh instead of throwing on every request.
