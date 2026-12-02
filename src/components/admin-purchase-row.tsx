@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { setPurchaseStatus } from "@/app/admin/actions";
 
-type Status = "active" | "refunded" | "cancelled" | "chargeback";
+type Status = "active" | "refunded" | "cancelled" | "chargeback" | "disputed";
 
 export function AdminPurchaseRow({
   id,
@@ -54,6 +54,9 @@ export function AdminPurchaseRow({
           <option value="active">active</option>
           <option value="refunded">refunded</option>
           <option value="cancelled">cancelled</option>
+          {/* Set only by Hotmart; shown so the select reflects the real state. */}
+          <option value="chargeback" disabled>chargeback</option>
+          <option value="disputed" disabled>disputed</option>
         </select>
       </td>
     </tr>

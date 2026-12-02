@@ -39,6 +39,8 @@ export async function setPurchaseStatus(
   status: "active" | "refunded" | "cancelled"
 ): Promise<{ ok: true } | { error: string }> {
   await requireAdmin();
+  // Server actions are callable with any payload: don't trust the TS type.
+  if (!["active", "refunded", "cancelled"].includes(status)) return { error: "invalid-status" };
 
   const supabase = createAdminClient();
   const { error } = await supabase.from("purchases").update({ status }).eq("id", id);
