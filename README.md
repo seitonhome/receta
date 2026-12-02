@@ -38,6 +38,8 @@ Pendiente técnico (no depende de ti, pero bloquea que la autenticación y el ac
 | [docs/07-plan-fases.md](docs/07-plan-fases.md) | Plan de desarrollo por fases con criterios de aceptación |
 | [docs/08-autenticacion-y-acceso.md](docs/08-autenticacion-y-acceso.md) | Cómo entra la gente al sitio: enlace mágico + acceso vinculado a la compra en Hotmart, y qué falta configurar en Supabase |
 | [docs/09-manifiesto-100-recetas.md](docs/09-manifiesto-100-recetas.md) | Lista completa de las 100 recetas (nombre, categoría, proteína, cocina) y estado de generación |
+| [docs/11-reactivacion-seguridad.md](docs/11-reactivacion-seguridad.md) | **Leer antes de reactivar producción:** migraciones 0004/0005 en orden, variables de Vercel, cambio del hottok |
+| [docs/decisions.md](docs/decisions.md) | Decisiones técnicas y lo que falta decidir (precio, responsable de datos, correo de soporte, dominio) |
 
 ## Recetas (Fase 4 + 5)
 
