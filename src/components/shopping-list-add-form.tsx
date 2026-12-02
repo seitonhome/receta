@@ -30,20 +30,20 @@ export function ShoppingListAddForm({
         name="name"
         required
         placeholder={labels.namePlaceholder}
-        className="min-w-[10rem] flex-1 rounded-lg border border-line bg-cream px-3 py-2 text-sm text-cacao outline-none focus:border-sage"
+        className="min-w-[10rem] flex-1 rounded-lg border border-line bg-cream px-3 py-2 text-sm text-cacao focus:border-sage"
       />
       <input
         type="text"
         name="quantity"
         inputMode="decimal"
         placeholder={labels.quantityPlaceholder}
-        className="w-20 rounded-lg border border-line bg-cream px-3 py-2 text-sm text-cacao outline-none focus:border-sage"
+        className="w-20 rounded-lg border border-line bg-cream px-3 py-2 text-sm text-cacao focus:border-sage"
       />
       <input
         type="text"
         name="unit"
         placeholder={labels.unitPlaceholder}
-        className="w-24 rounded-lg border border-line bg-cream px-3 py-2 text-sm text-cacao outline-none focus:border-sage"
+        className="w-24 rounded-lg border border-line bg-cream px-3 py-2 text-sm text-cacao focus:border-sage"
       />
       <button
         type="submit"

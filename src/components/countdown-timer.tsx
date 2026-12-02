@@ -36,6 +36,12 @@ export function CountdownTimer({
     return () => clearInterval(id);
   }, [deadline]);
 
+  // Deadline passed while the page was open (or served from cache): hide the
+  // countdown instead of showing 00:00:00 as if the offer were still running.
+  if (remaining && remaining.days + remaining.hours + remaining.minutes + remaining.seconds === 0) {
+    return null;
+  }
+
   const units: [number, string, boolean][] = [
     [remaining?.days ?? 0, labels.days, false],
     [remaining?.hours ?? 0, labels.hours, false],

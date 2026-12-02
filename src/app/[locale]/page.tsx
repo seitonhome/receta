@@ -1,5 +1,7 @@
 import { hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { redirect } from "@/i18n/navigation";
@@ -8,6 +10,18 @@ import { getAccessStatus } from "@/lib/access/purchase-status";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({
+    locale,
+    pathname: "/",
+    title: t("homeTitle"),
+    description: t("homeDescription"),
+    absoluteTitle: true,
+  });
 }
 
 export default async function HomePage({

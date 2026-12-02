@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
 const LABELS: Record<string, string> = { es: "ES", en: "EN", fr: "FR" };
+// Each language names itself, so a screen reader user finds their own.
+const NAMES: Record<string, string> = { es: "Español", en: "English", fr: "Français" };
 
 export function LanguageSwitcher() {
   const pathname = usePathname();
@@ -26,12 +28,14 @@ export function LanguageSwitcher() {
                 { locale }
               )
             }
-            className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`min-h-9 min-w-9 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
               active
                 ? "bg-cacao text-cream"
                 : "text-cacao-soft hover:text-cacao"
             }`}
-            aria-current={active}
+            aria-current={active ? "true" : undefined}
+            aria-label={NAMES[locale]}
+            lang={locale}
           >
             {LABELS[locale]}
           </button>

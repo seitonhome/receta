@@ -10,9 +10,10 @@
   --sage: #6c7f5c;
   --sage-deep: #4f5f42;
   --sage-tint: #e4e9dc;
-  --terracotta: #bf7148;
+  /* #bf7148 failed AA as text (3.3:1); this keeps the hue at 4.5-5.2:1 on cream surfaces */
+  --terracotta: #9e4f2c;
   --terracotta-tint: #f2e0d3;
-  --rose: #c98f82;
+  --rose: #94493d;
   --rose-tint: #f3e3df;
   --gold: #9c7a2e;
   --line: rgba(58, 42, 30, 0.15);
@@ -61,6 +62,12 @@
 body {
   background: var(--cream);
   color: var(--cacao);
+}
+
+/* Visible keyboard focus everywhere, without changing mouse clicks. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--sage-deep);
+  outline-offset: 2px;
 }
 
 @media print {

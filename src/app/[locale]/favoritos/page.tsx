@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
+import { SUPPORT_EMAIL } from "@/lib/support";
 import { hasLocale } from "next-intl";
+import { pageMetadata } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -11,6 +14,13 @@ import { RecipeCard } from "@/components/recipe-card";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "nav" });
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ locale, pathname: "/favoritos", title: t("favorites"), description: tSeo("privateDescription"), noindex: true });
 }
 
 export default async function FavoritesPage({
@@ -43,7 +53,7 @@ export default async function FavoritesPage({
           <p className="font-display text-lg font-semibold text-terracotta">
             {t("noAccessTitle")}
           </p>
-          <p className="mt-1.5 text-sm text-cacao-soft">{t("noAccessBody")}</p>
+          <p className="mt-1.5 text-sm text-cacao-soft">{t("noAccessBody", { supportEmail: SUPPORT_EMAIL })}</p>
         </div>
       ) : favoriteRecipes.length === 0 ? (
         <div className="mt-5 max-w-lg rounded-xl border border-line bg-cream-2 p-5">

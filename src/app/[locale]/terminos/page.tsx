@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
+import { formatDate } from "@/lib/format-date";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -16,8 +20,8 @@ const CONTENT: Record<
   { title: string; updated: string; sections: { heading: string; body: string }[] }
 > = {
   es: {
-    title: "Términos y Condiciones",
-    updated: `Última actualización: ${LAST_UPDATED}`,
+    title: "Términos y condiciones",
+    updated: "Última actualización",
     sections: [
       {
         heading: "1. Qué es este producto",
@@ -58,9 +62,13 @@ const CONTENT: Record<
     ],
   },
   en: {
-    title: "Terms and Conditions",
-    updated: `Last updated: ${LAST_UPDATED}`,
+    title: "Terms and conditions",
+    updated: "Last updated",
     sections: [
+      {
+        heading: "Official version",
+        body: "The Spanish version of these terms is the official one; this translation is provided as a courtesy.",
+      },
       {
         heading: "1. What this product is",
         body: "Comidas que te Cuidan is an interactive web ebook: an online application with 100 recipes in Spanish, English and French, a portion recalculator, a shopping list and favorites. It's not a downloadable PDF — access happens through your own account for as long as the product remains available.",
@@ -101,8 +109,12 @@ const CONTENT: Record<
   },
   fr: {
     title: "Conditions générales",
-    updated: `Dernière mise à jour : ${LAST_UPDATED}`,
+    updated: "Dernière mise à jour",
     sections: [
+      {
+        heading: "Version officielle",
+        body: "La version espagnole de ces conditions fait foi ; cette traduction est fournie à titre de courtoisie.",
+      },
       {
         heading: "1. Ce qu'est ce produit",
         body: "Comidas que te Cuidan est un ebook web interactif : une application en ligne avec 100 recettes en espagnol, anglais et français, un recalculateur de portions, une liste de courses et des favoris. Ce n'est pas un PDF téléchargeable — l'accès se fait via votre propre compte tant que le produit reste disponible.",
@@ -143,6 +155,12 @@ const CONTENT: Record<
   },
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ locale, pathname: "/terminos", title: t("termsTitle"), description: t("termsDescription") });
+}
+
 export default async function TermsPage({
   params,
 }: {
@@ -157,7 +175,9 @@ export default async function TermsPage({
   return (
     <div className="mx-auto max-w-2xl px-5 py-16">
       <h1 className="font-display text-2xl font-semibold tracking-tight">{content.title}</h1>
-      <p className="mt-2 text-xs text-cacao-soft">{content.updated}</p>
+      <p className="mt-2 text-xs text-cacao-soft">
+        {content.updated}: {formatDate(LAST_UPDATED, locale)}
+      </p>
 
       <div className="mt-10 flex flex-col gap-8">
         {content.sections.map((section) => (

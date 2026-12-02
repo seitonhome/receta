@@ -64,7 +64,7 @@ export function ShoppingListItemRow({
           onChange={(e) => setQty(e.target.value)}
           onBlur={onQtyBlur}
           placeholder="—"
-          className="w-10 rounded border border-transparent bg-transparent px-1 py-0.5 text-right font-semibold tabular-nums text-terracotta hover:border-line focus:border-sage focus:bg-cream focus:outline-none"
+          className="w-10 rounded border border-transparent bg-transparent px-1 py-0.5 text-right font-semibold tabular-nums text-terracotta hover:border-line focus:border-sage focus:bg-cream"
         />
         {unit && <span className="text-cacao-soft">{unit} </span>}
         {name}

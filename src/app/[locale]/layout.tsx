@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CountryProvider } from "@/components/country-provider";
 import { MetaPixel } from "@/components/meta-pixel";
+import { SITE_URL } from "@/lib/site-url";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -20,9 +21,6 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const OG_LOCALE: Record<string, string> = { es: "es_CO", en: "en_US", fr: "fr_FR" };
-
 export async function generateMetadata({
   params,
 }: {
@@ -30,25 +28,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
-  const title = t("title");
-  const description = t("subtitle");
+  const brand = t("title");
 
+  // Pages set their own title, description, canonical and hreflang (src/lib/seo.ts).
   return {
     metadataBase: new URL(SITE_URL),
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "website",
-      locale: OG_LOCALE[locale] ?? "es_CO",
-      siteName: title,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    title: { default: brand, template: `%s | ${brand}` },
+    description: t("subtitle"),
+    openGraph: { siteName: brand, type: "website" },
   };
 }
 
@@ -70,6 +57,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   const messages = await getMessages();
+  const tConsent = await getTranslations({ locale, namespace: "consent" });
 
   return (
     <html lang={locale} className={fraunces.variable}>
@@ -80,9 +68,17 @@ export default async function LocaleLayout({
             <main className="flex-1">{children}</main>
             <SiteFooter />
           </CountryProvider>
+          <MetaPixel
+            labels={{
+              text: tConsent("text"),
+              accept: tConsent("accept"),
+              reject: tConsent("reject"),
+              details: tConsent("details"),
+              label: tConsent("label"),
+            }}
+          />
         </NextIntlClientProvider>
         <Analytics />
-        <MetaPixel />
       </body>
     </html>
   );

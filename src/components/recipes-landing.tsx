@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { connection } from "next/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/recipes/types";
 import { recipes, getRecipe, getRecipeContent } from "@/lib/recipes/data";
@@ -6,6 +7,8 @@ import { RecipePlate } from "@/components/recipe-plate";
 import { LaunchOffer } from "@/components/launch-offer";
 import { LAUNCH_PRICE_USD, REGULAR_PRICE_USD, getOfferPhase } from "@/lib/launch-offer";
 import type { AccessStatus } from "@/lib/access/purchase-status";
+import { SITE_URL } from "@/lib/site-url";
+import { SUPPORT_EMAIL } from "@/lib/support";
 
 const CATEGORY_COUNTS = {
   entrada: recipes.filter((r) => r.category === "entrada").length,
@@ -15,6 +18,12 @@ const CATEGORY_COUNTS = {
 };
 
 const SAMPLE_SLUG = "salmon-vapor-eneldo-pure-coliflor";
+
+const NUMBER_LOCALE: Record<string, string> = { es: "es-CO", en: "en-US", fr: "fr-FR" };
+
+// Solid terracotta (cream text 5.2:1, AA). The old terracotta-to-gold gradient failed contrast.
+const BUY_CLASS =
+  "inline-flex min-h-12 items-center rounded-full bg-terracotta px-7 py-3 text-base font-semibold text-cream shadow-md transition hover:-translate-y-0.5 hover:brightness-90 hover:shadow-lg motion-reduce:hover:translate-y-0";
 
 export async function RecipesLanding({
   locale,
@@ -50,10 +59,36 @@ export async function RecipesLanding({
 
   const faqs = [1, 2, 3, 4, 5].map((n) => ({
     q: t(`faq${n}Q` as "faq1Q"),
-    a: t(`faq${n}A` as "faq1A"),
+    a: t(`faq${n}A` as "faq1A", { supportEmail: SUPPORT_EMAIL }),
   }));
 
+  // The offer phase depends on today's date: never freeze it in a static build.
+  await connection();
   const offerPhase = getOfferPhase();
+  const price = offerPhase === "regular" ? REGULAR_PRICE_USD : LAUNCH_PRICE_USD;
+  const sampleCost = new Intl.NumberFormat(NUMBER_LOCALE[locale] ?? "es-CO", {
+    style: "currency",
+    currency: sample.costCurrency,
+    maximumFractionDigits: 0,
+  }).format(sample.costPerServing);
+
+  // Product/Offer for rich results. Same price the page shows; only marked
+  // in stock when the Hotmart link exists. No Recipe markup: content is paid.
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: t("jsonLdName"),
+    description: t("heroSubtitle"),
+    image: `${SITE_URL}/${locale}/opengraph-image`,
+    brand: { "@type": "Brand", name: t("jsonLdName") },
+    offers: {
+      "@type": "Offer",
+      price: price.toFixed(2),
+      priceCurrency: "USD",
+      url: hotmartUrl || `${SITE_URL}/${locale}`,
+      availability: hotmartUrl ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+    },
+  };
   const offerLabels = {
     eyebrow: t("offerEyebrow"),
     eyebrowSecond: t("offerEyebrowSecond"),
@@ -68,6 +103,11 @@ export async function RecipesLanding({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        // Our own data, with "<" escaped so it can't close the script tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}
+      />
       {/* HERO */}
       <section className="mx-auto max-w-4xl px-5 pt-16 pb-14 text-center sm:pt-24">
         <p className="text-xs font-semibold uppercase tracking-wide text-terracotta">
@@ -88,19 +128,20 @@ export async function RecipesLanding({
               href={hotmartUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center rounded-full bg-gradient-to-r from-terracotta to-gold px-6 py-3 text-sm font-semibold text-cream shadow-md shadow-terracotta/30 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-terracotta/40"
+              data-pixel-event="InitiateCheckout"
+              className={BUY_CLASS}
             >
               {t("ctaBuy")}
             </a>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-gradient-to-r from-terracotta to-gold px-6 py-3 text-sm font-semibold text-cream shadow-md shadow-terracotta/30">
+            <span className={BUY_CLASS}>
               {t("ctaBuySoon")}
             </span>
           )}
           {!signedInNoAccess && (
             <Link
               href="/ingresar"
-              className="inline-flex items-center rounded-full border border-line px-6 py-3 text-sm font-medium text-cacao transition-colors hover:border-sage"
+              className="inline-flex min-h-12 items-center rounded-full border border-line px-6 py-3 text-sm font-medium text-cacao transition-colors hover:border-sage"
             >
               {t("ctaSignIn")}
             </Link>
@@ -111,7 +152,7 @@ export async function RecipesLanding({
           <div className="mx-auto mt-6 max-w-md rounded-xl border border-terracotta bg-terracotta-tint px-4 py-3 text-left">
             <p className="text-sm font-semibold text-terracotta">{t("signedInNoAccessTitle")}</p>
             <p className="mt-1 text-xs text-cacao-soft">
-              {t.raw("signedInNoAccessBody").replace("{email}", access.email ?? "")}
+              {t("signedInNoAccessBody", { email: access.email ?? "", supportEmail: SUPPORT_EMAIL })}
             </p>
           </div>
         )}
@@ -221,19 +262,34 @@ export async function RecipesLanding({
           <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             {t("diffTitle")}
           </h2>
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-cream">
-            <table className="w-full min-w-[560px] text-sm">
+          {/* Phones: one card per criterion, so the "ours" column is never cut off. */}
+          <ul className="mt-8 flex flex-col gap-3 sm:hidden">
+            {diffRows.map((row) => (
+              <li key={row.criteria} className="rounded-2xl border border-line bg-cream p-4 text-sm">
+                <p className="font-semibold">{row.criteria}</p>
+                <p className="mt-2 text-cacao-soft">
+                  <span className="text-xs font-semibold uppercase tracking-wide">{t("diffTypical")}:</span>{" "}
+                  {row.typical}
+                </p>
+                <p className="mt-1 font-medium text-sage-deep">
+                  <span className="text-xs font-semibold uppercase tracking-wide">{t("diffOurs")}:</span> {row.ours}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 hidden overflow-hidden rounded-2xl border border-line bg-cream sm:block">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-cacao-soft">
-                  <th className="px-5 py-3 font-semibold">{t("diffCriteria")}</th>
-                  <th className="px-5 py-3 font-semibold">{t("diffTypical")}</th>
-                  <th className="px-5 py-3 font-semibold">{t("diffOurs")}</th>
+                  <th scope="col" className="px-5 py-3 font-semibold">{t("diffCriteria")}</th>
+                  <th scope="col" className="px-5 py-3 font-semibold">{t("diffTypical")}</th>
+                  <th scope="col" className="px-5 py-3 font-semibold">{t("diffOurs")}</th>
                 </tr>
               </thead>
               <tbody>
                 {diffRows.map((row) => (
                   <tr key={row.criteria} className="border-b border-line last:border-none">
-                    <td className="px-5 py-3 font-medium">{row.criteria}</td>
+                    <th scope="row" className="px-5 py-3 text-left font-medium">{row.criteria}</th>
                     <td className="px-5 py-3 text-cacao-soft">{row.typical}</td>
                     <td className="px-5 py-3 font-medium text-sage-deep">{row.ours}</td>
                   </tr>
@@ -280,10 +336,8 @@ export async function RecipesLanding({
                   {tRecipe("cost")}
                 </p>
                 <p className="mt-1 font-display text-xl font-semibold tabular-nums">
-                  ${sample.costPerServing.toLocaleString("es-CO")}{" "}
-                  <span className="font-sans text-sm font-normal text-cacao-soft">
-                    {sample.costCurrency} {tRecipe("costPerServing")}
-                  </span>
+                  {sampleCost}{" "}
+                  <span className="font-sans text-sm font-normal text-cacao-soft">{tRecipe("costPerServing")}</span>
                 </p>
               </div>
               <p className="mt-5 border-l-2 border-terracotta pl-4 font-display text-base italic font-medium leading-relaxed">
@@ -330,19 +384,20 @@ export async function RecipesLanding({
                 href={hotmartUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center rounded-full bg-gradient-to-r from-terracotta to-gold px-6 py-3 text-sm font-semibold text-cream shadow-md shadow-cacao/40 transition hover:-translate-y-0.5 hover:shadow-lg"
+                data-pixel-event="InitiateCheckout"
+                className={BUY_CLASS}
               >
                 {t("ctaBuy")}
               </a>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-gradient-to-r from-terracotta to-gold px-6 py-3 text-sm font-semibold text-cream shadow-md shadow-cacao/40">
+              <span className={BUY_CLASS}>
                 {t("ctaBuySoon")}
               </span>
             )}
             {!signedInNoAccess && (
               <Link
                 href="/ingresar"
-                className="inline-flex items-center rounded-full border border-cream/25 px-6 py-3 text-sm font-medium text-cream transition-colors hover:border-cream/50"
+                className="inline-flex min-h-12 items-center rounded-full border border-cream/25 px-6 py-3 text-sm font-medium text-cream transition-colors hover:border-cream/50"
               >
                 {t("ctaSignIn")}
               </Link>
@@ -352,7 +407,7 @@ export async function RecipesLanding({
             <div className="mx-auto mt-6 max-w-md rounded-xl border border-cream/25 bg-cream/5 px-4 py-3 text-left">
               <p className="text-sm font-semibold text-cream">{t("signedInNoAccessTitle")}</p>
               <p className="mt-1 text-xs text-cream/70">
-                {t.raw("signedInNoAccessBody").replace("{email}", access.email ?? "")}
+                {t("signedInNoAccessBody", { email: access.email ?? "", supportEmail: SUPPORT_EMAIL })}
               </p>
             </div>
           )}

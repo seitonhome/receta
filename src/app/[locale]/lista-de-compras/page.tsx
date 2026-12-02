@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
+import { SUPPORT_EMAIL } from "@/lib/support";
 import { hasLocale } from "next-intl";
+import { pageMetadata } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -25,6 +28,13 @@ const CATEGORY_KEY: Record<ShoppingCategory, string> = {
   congelados: "catCongelados",
   otros: "catOtros",
 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "nav" });
+  const tSeo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata({ locale, pathname: "/lista-de-compras", title: t("shoppingList"), description: tSeo("privateDescription"), noindex: true });
+}
 
 export default async function ShoppingListPage({
   params,
@@ -56,7 +66,7 @@ export default async function ShoppingListPage({
           <p className="font-display text-lg font-semibold text-terracotta">
             {tAuth("noAccessTitle")}
           </p>
-          <p className="mt-1.5 text-sm text-cacao-soft">{tAuth("noAccessBody")}</p>
+          <p className="mt-1.5 text-sm text-cacao-soft">{tAuth("noAccessBody", { supportEmail: SUPPORT_EMAIL })}</p>
         </div>
       ) : (
         <>
